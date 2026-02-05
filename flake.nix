@@ -2,7 +2,7 @@
   description = "Visual diff tool for KiCad PCB files";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
@@ -10,8 +10,36 @@
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-
         python = pkgs.python311;
+        kicad = pkgs.kicad-small;
+
+        # Common dependency lists
+        runtimeDeps = [
+          pkgs.git
+          pkgs.subversion
+          pkgs.fossil
+          pkgs.diffutils
+          kicad
+        ];
+
+        pythonRuntimeDeps = with python.pkgs; [
+          wxpython
+        ] ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
+          pexpect
+        ];
+
+        pythonBuildDeps = with python.pkgs; [
+          setuptools
+          wheel
+        ];
+
+        pythonDevDeps = with python.pkgs; [
+          pytest
+          pytest-cov
+          black
+          ruff
+          mypy
+        ];
 
         kicad-diff = python.pkgs.buildPythonApplication {
           pname = "kicad-diff";
@@ -21,38 +49,18 @@
 
           format = "pyproject";
 
-          nativeBuildInputs = with python.pkgs; [
-            setuptools
-            wheel
-          ];
+          nativeBuildInputs = pythonBuildDeps;
+          propagatedBuildInputs = pythonRuntimeDeps;
+          buildInputs = [ kicad ];
 
-          propagatedBuildInputs = with python.pkgs; [
-            wxpython
-          ] ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
-            pexpect
-          ];
-
-          # Runtime dependencies
-          buildInputs = [
-            pkgs.kicad
-          ];
-
-          # Wrap the executables to include necessary paths
           postInstall = ''
             for prog in $out/bin/*; do
               wrapProgram $prog \
-                --prefix PATH : ${pkgs.lib.makeBinPath [
-                  pkgs.git
-                  pkgs.subversion
-                  pkgs.fossil
-                  pkgs.diffutils
-                  pkgs.kicad
-                ]} \
-                --prefix PYTHONPATH : ${pkgs.kicad}/lib/python${python.pythonVersion}/site-packages
+                --prefix PATH : ${pkgs.lib.makeBinPath runtimeDeps} \
+                --prefix PYTHONPATH : ${kicad}/lib/python${python.pythonVersion}/site-packages
             done
           '';
 
-          # Skip tests for now (no test suite yet)
           doCheck = false;
 
           meta = with pkgs.lib; {
@@ -71,26 +79,8 @@
           kicad-diff = kicad-diff;
         };
 
-        # Development shell
         devShells.default = pkgs.mkShell {
-          buildInputs = [
-            python
-            pkgs.kicad
-            pkgs.git
-            pkgs.subversion
-            pkgs.fossil
-            pkgs.diffutils
-          ] ++ (with python.pkgs; [
-            wxpython
-            pexpect
-            setuptools
-            wheel
-            pytest
-            pytest-cov
-            black
-            ruff
-            mypy
-          ]);
+          buildInputs = [ python ] ++ runtimeDeps ++ pythonRuntimeDeps ++ pythonBuildDeps ++ pythonDevDeps;
 
           shellHook = ''
             echo "KiCad-Diff development environment"
@@ -104,29 +94,28 @@
             echo "  ruff check kidiff/        - Lint code"
             echo ""
 
-            # Add KiCad Python to path
-            export PYTHONPATH="${pkgs.kicad}/lib/python${python.pythonVersion}/site-packages:$PYTHONPATH"
+            export PYTHONPATH="${kicad}/lib/python${python.pythonVersion}/site-packages:$PYTHONPATH"
           '';
         };
 
-        # Allow `nix run`
-        apps.default = {
-          type = "app";
-          program = "${kicad-diff}/bin/kidiff";
-        };
+        apps = {
+          default = {
+            type = "app";
+            program = "${kicad-diff}/bin/kidiff";
+          };
 
-        apps.kidiff = {
-          type = "app";
-          program = "${kicad-diff}/bin/kidiff";
-        };
+          kidiff = {
+            type = "app";
+            program = "${kicad-diff}/bin/kidiff";
+          };
 
-        apps.plot_kicad_pcb = {
-          type = "app";
-          program = "${kicad-diff}/bin/plot_kicad_pcb";
+          plot_kicad_pcb = {
+            type = "app";
+            program = "${kicad-diff}/bin/plot_kicad_pcb";
+          };
         };
       }
     ) // {
-      # NixOS module
       nixosModules.default = { config, lib, pkgs, ... }:
         with lib;
         let
