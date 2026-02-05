@@ -43,6 +43,10 @@ htmlcov/
 # KiCad-Diff output
 .kidiff/
 
+# Nix
+result
+result-*
+
 # OS files
 .DS_Store
 Thumbs.db

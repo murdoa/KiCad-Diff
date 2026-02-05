@@ -75,14 +75,61 @@ Then install KiCad-Diff:
 pip install --no-deps -e .  # Skip wxPython if using system package
 ```
 
-#### NixOS
+#### Nix / NixOS
 
-For NixOS users, you can install using a virtual environment or wait for the Nix flake support (coming soon).
+**With Nix Flakes (recommended):**
 
 ```bash
-python -m venv venv
-source venv/bin/activate
-pip install -e .
+# Try without installing
+nix run github:Gasman2014/KiCad-Diff -- board.kicad_pcb
+
+# Install to profile
+nix profile install github:Gasman2014/KiCad-Diff
+
+# Development shell
+nix develop github:Gasman2014/KiCad-Diff
+
+# Local development
+nix develop
+```
+
+**Traditional Nix:**
+
+```bash
+# Build the package
+nix-build
+
+# Install with nix-env
+nix-env -f default.nix -i
+
+# For development, use nix-shell from the flake
+nix-shell -p python311 python311Packages.wxpython kicad git
+```
+
+**NixOS System Configuration:**
+
+Add to your `configuration.nix`:
+
+```nix
+{
+  inputs.kicad-diff.url = "github:Gasman2014/KiCad-Diff";
+
+  # In your configuration
+  programs.kicad-diff.enable = true;
+}
+```
+
+Or add directly to system packages:
+
+```nix
+{
+  environment.systemPackages = [
+    (import (builtins.fetchGit {
+      url = "https://github.com/Gasman2014/KiCad-Diff";
+      ref = "master";
+    }))
+  ];
+}
 ```
 
 ## Usage
