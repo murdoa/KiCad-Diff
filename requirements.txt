@@ -2,9 +2,13 @@
 # Modern installation uses pyproject.toml instead.
 #
 # To install:
-#   pip install -e .
-#   pip install -e ".[macos]"  # On macOS
-#   pip install -e ".[dev]"    # For development
+#   pip install -e .              # Minimal (no GUI)
+#   pip install -e ".[gui]"       # With GUI support
+#   pip install -e ".[gui,macos]" # macOS with GUI
+#   pip install -e ".[dev,gui]"   # Development with GUI
 
-wxPython>=4.0.7,<5.0.0
+# Optional: only needed for GUI features (file picker, commit dialog)
+# If you provide PCB path and commits via CLI, wxPython is not needed
+# wxPython>=4.0.7,<5.0.0
+
 pexpect>=4.8.0,<5.0.0 ; sys_platform == 'darwin'

@@ -30,20 +30,28 @@ The diff output can be scrolled and zoomed in and out for closer inspection. The
 
 ### Install from Source
 
+**Minimal install (CLI with commit hashes only):**
 ```bash
 git clone https://github.com/Gasman2014/KiCad-Diff.git
 cd KiCad-Diff
 pip install -e .
 ```
 
+**With GUI support (file picker and commit selection dialog):**
+```bash
+pip install -e ".[gui]"
+```
+
 **For macOS users:**
 ```bash
-pip install -e ".[macos]"
+pip install -e ".[gui,macos]"  # With GUI
+# OR
+pip install -e ".[macos]"      # Without GUI
 ```
 
 **For development:**
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,gui]"
 ```
 
 ### Platform-Specific Notes
@@ -77,16 +85,17 @@ pip install --no-deps -e .  # Skip wxPython if using system package
 
 #### Nix / NixOS
 
-**With Nix Flakes (recommended):**
+**Note:** The Nix package builds **without wxPython/GUI** by default to avoid long compile times.
+You must provide both PCB path and commit hashes:
 
 ```bash
-# Try without installing
-nix run github:Gasman2014/KiCad-Diff -- board.kicad_pcb
+# Try without installing (no GUI - must provide commits)
+nix run github:Gasman2014/KiCad-Diff -- board.kicad_pcb -a HEAD -b HEAD~1
 
 # Install to profile
 nix profile install github:Gasman2014/KiCad-Diff
 
-# Development shell
+# Development shell (includes wxPython for GUI testing)
 nix develop github:Gasman2014/KiCad-Diff
 
 # Local development

@@ -23,7 +23,9 @@
         ];
 
         pythonRuntimeDeps = with python.pkgs; [
-          wxpython
+          # wxpython is optional - only needed for GUI features
+          # (file picker and commit selection dialog)
+          # If you provide PCB path and commit hashes via CLI, it's not needed
         ] ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
           pexpect
         ];
@@ -80,7 +82,10 @@
         };
 
         devShells.default = pkgs.mkShell {
-          buildInputs = [ python ] ++ runtimeDeps ++ pythonRuntimeDeps ++ pythonBuildDeps ++ pythonDevDeps;
+          buildInputs = [ python ] ++ runtimeDeps ++ pythonRuntimeDeps ++ pythonBuildDeps ++ pythonDevDeps ++ [
+            # Include wxpython in dev shell for GUI testing
+            python.pkgs.wxpython
+          ];
 
           shellHook = ''
             echo "KiCad-Diff development environment"

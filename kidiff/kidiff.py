@@ -16,8 +16,12 @@ import platform
 
 import urllib
 
-import wx
-from kidiff.kidiff_gui import commits_dialog
+try:
+    import wx
+    from kidiff.kidiff_gui import commits_dialog
+    HAS_WX = True
+except ImportError:
+    HAS_WX = False
 
 import webbrowser
 import http.server
@@ -42,6 +46,11 @@ Handler = http.server.SimpleHTTPRequestHandler
 
 
 def launch_filepicker():
+    if not HAS_WX:
+        print("ERROR: wxPython is required for file picker GUI.")
+        print("Install with: pip install wxPython")
+        print("Or provide PCB file path: kidiff board.kicad_pcb")
+        sys.exit(1)
 
     app = wx.App()
 
@@ -73,6 +82,11 @@ def launch_filepicker():
 
 
 def launch_commits_dialog(icon_path, repo_path, kicad_project_dir, board_filename, scm_name, scm_artifacts):
+        if not HAS_WX:
+            print("ERROR: wxPython is required for commit selection GUI.")
+            print("Install with: pip install wxPython")
+            print("Or provide commits via CLI: kidiff board.kicad_pcb -a HASH1 -b HASH2")
+            sys.exit(1)
 
         app = wx.App(False)
 
