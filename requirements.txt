@@ -1,2 +1,10 @@
-pexpect==4.8.0
-wxPython>=4.0.7
+# DEPRECATED: This file is kept for backwards compatibility.
+# Modern installation uses pyproject.toml instead.
+#
+# To install:
+#   pip install -e .
+#   pip install -e ".[macos]"  # On macOS
+#   pip install -e ".[dev]"    # For development
+
+wxPython>=4.0.7,<5.0.0
+pexpect>=4.8.0,<5.0.0 ; sys_platform == 'darwin'
