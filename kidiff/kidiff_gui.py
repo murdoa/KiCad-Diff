@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 import wx
-from kidiff_wxglade import CommitsDialog
+from kidiff.kidiff_wxglade import CommitsDialog
 
 import os
 

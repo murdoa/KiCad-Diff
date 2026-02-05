@@ -1,10 +1,10 @@
 import datetime
 import os
-import settings
+from kidiff import settings
 import shutil
 import sys
 import time
-from scms.generic import scm as generic_scm
+from kidiff.scms.generic import scm as generic_scm
 
 
 class scm(generic_scm):

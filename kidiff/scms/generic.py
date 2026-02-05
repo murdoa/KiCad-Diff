@@ -1,6 +1,6 @@
 import os
 import sys
-import settings
+from kidiff import settings
 
 
 class scm:

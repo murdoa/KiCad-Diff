@@ -17,20 +17,20 @@ import platform
 import urllib
 
 import wx
-from kidiff_gui import commits_dialog
+from kidiff.kidiff_gui import commits_dialog
 
 import webbrowser
 import http.server
 import socketserver
 
-import settings
+from kidiff import settings
 
-import scms.fossil as fossil
-import scms.git as git
-import scms.svn as svn
-import scms.generic as generic
+import kidiff.scms.fossil as fossil
+import kidiff.scms.git as git
+import kidiff.scms.svn as svn
+import kidiff.scms.generic as generic
 
-import assets.html_data as custom_page
+import kidiff.assets.html_data as custom_page
 
 
 socketserver.TCPServer.allow_reuse_address = True
@@ -821,8 +821,8 @@ def parse_cli_args():
     return args
 
 
-if __name__ == "__main__":
-
+def main():
+    """Main entry point for kidiff CLI."""
     signal.signal(signal.SIGINT, signal_handler)
     args = parse_cli_args()
 
@@ -942,3 +942,7 @@ if __name__ == "__main__":
         except:
             print("\nPort {} already in use.".format(args.port))
             print("Kill previews server or change the port with '-p PORT_NUMBER'")
+
+
+if __name__ == "__main__":
+    main()

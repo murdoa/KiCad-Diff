@@ -2,8 +2,8 @@ import time
 import os
 import shutil
 import sys
-import settings
-from scms.generic import scm as generic_scm
+from kidiff import settings
+from kidiff.scms.generic import scm as generic_scm
 from xml.parsers.expat import ParserCreate
 import xml.etree.ElementTree as et
 from datetime import datetime
