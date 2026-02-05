@@ -1,56 +1,153 @@
 # KiCad-Diff
 
-This is a Python program that compares revisions of KiCad PCBs.
+A Python program that compares revisions of KiCad PCBs.
 
 The layers of a KiCad board are exported to SVG, and the output is presented as a gallery of images on a web page. Each layer pair can be compared, and the combined view clearly highlights where the layers differ from one another.
 
 The diff output can be scrolled and zoomed in and out for closer inspection. The pair of "before and after" views will also pan and zoom together.
 
-## Instructions
+## Features
 
-### Dependencies
+- Compare KiCad PCB layouts across different commits/revisions
+- Support for Git, SVN, and Fossil version control systems
+- Web-based interactive diff viewer with zoom and pan
+- Side-by-side comparison with highlighted differences
+- Optional schematic diffing (requires KiCad 7+ with kicad-cli)
+- Standalone PCB plotting tool
 
-- Ensure that you have Python3 installed. Why? https://www.pythonclock.org
-- Python Libraries from Kicad 5.* or 6.*
-- For extra python dependencies check the `requirements.txt`
+## Installation
 
-#### wxWidgets
+### Prerequisites
 
-_On macOS_ using Apple sillicon, you should export these flags first
+**Required:**
+- Python 3.8 or later
+- KiCad 5.x, 6.x, or 7.x installed
+- At least one version control system: `git`, `svn`, or `fossil`
+- Unix utilities: `diff` (standard on Unix/Linux systems)
+
+**Optional:**
+- `kicad-cli` (included with KiCad 7+) for schematic diffing
+
+### Install from Source
+
+```bash
+git clone https://github.com/Gasman2014/KiCad-Diff.git
+cd KiCad-Diff
+pip install -e .
+```
+
+**For macOS users:**
+```bash
+pip install -e ".[macos]"
+```
+
+**For development:**
+```bash
+pip install -e ".[dev]"
+```
+
+### Platform-Specific Notes
+
+#### macOS
+
+On Apple Silicon Macs, you may need to set these environment variables before installing wxPython:
+
 ```bash
 export CFLAGS=-I/$(brew --prefix)/include
 export CXXFLAGS=-I/$(brew --prefix)/include
 ```
 
-_On Ubuntu_, wxWidgets can be installed with:
+If KiCad is installed in a non-standard location, set:
+```bash
+export KICAD_CUSTOM_PATH="/path/to/KiCad.app"
+export KICAD_CUSTOM_VERSION="7"  # or "6" or "5"
+```
+
+#### Linux (Ubuntu/Debian)
+
+wxPython can be installed via system packages:
 ```bash
 sudo apt install python3-wxgtk4.0
 ```
 
-#### Installing dependencies
+Then install KiCad-Diff:
+```bash
+pip install --no-deps -e .  # Skip wxPython if using system package
+```
+
+#### NixOS
+
+For NixOS users, you can install using a virtual environment or wait for the Nix flake support (coming soon).
 
 ```bash
-cd KiCad-Diff
-pip3 install -r requirements.txt
+python -m venv venv
+source venv/bin/activate
+pip install -e .
 ```
 
 ## Usage
 
-Make sure you have SCMs (Git, Fossil and/or SVN) available through the PATH variable.
-Add the script path to your PATH too so the `kidiff` and `plot_kicad_pcb` will be available.
-This can be done easily with:
+After installation, `kidiff` and `plot_kicad_pcb` commands are available from anywhere in your system.
+
+### Basic Usage
 
 ```bash
-cd KiCad-Diff
-source env.sh
+# Interactive mode - launches GUI to select commits
+kidiff board.kicad_pcb
+
+# Compare specific commits
+kidiff board.kicad_pcb -a abc123 -b def456
+
+# With SVN
+kidiff board.kicad_pcb -a r1 -b r3
+
+# Force specific SCM (when multiple are available)
+kidiff board.kicad_pcb --scm fossil
+
+# List available commits
+kidiff board.kicad_pcb --list-commits
+
+# Disable web server (just generate images)
+kidiff board.kicad_pcb --webserver-disable
+
+# Custom output directory
+kidiff board.kicad_pcb -o /tmp/my-diff
+
+# Increase verbosity
+kidiff board.kicad_pcb -vvv
+
+# Plot frame borders
+kidiff board.kicad_pcb --frame
+
+# Show reference designators
+kidiff board.kicad_pcb --numbers
 ```
 
-The terminal should give you some useful information on progress. Please include a copy of the terminal output if you have any issues.
-
-### Command line help
+### Plot a Single PCB
 
 ```bash
-usage: kidiff [-h] [-a COMMIT1_HASH] [-b COMMIT2_HASH] [-g] [-s SCM] [-d DISPLAY] [-p PORT] [-w] [-v] [-o OUTPUT_DIR] [-l] [-f] [PCB_PATH]
+# Plot all layers to current directory
+plot_kicad_pcb board.kicad_pcb
+
+# Specify output directory
+plot_kicad_pcb board.kicad_pcb -o output_folder/
+
+# List available layers
+plot_kicad_pcb board.kicad_pcb --list
+
+# Quiet mode
+plot_kicad_pcb board.kicad_pcb -q
+
+# Verbose mode
+plot_kicad_pcb board.kicad_pcb --verbose
+```
+
+### Command Line Options
+
+```
+usage: kidiff [-h] [-a COMMIT1_HASH] [-b COMMIT2_HASH] [-g] [-s SCM]
+              [-d DISPLAY] [-p PORT] [-w] [-v] [-o OUTPUT_DIR]
+              [-l] [-f] [-n] [-r] [PCB_PATH]
 
 Kicad PCB visual diffs.
 
@@ -67,7 +164,7 @@ optional arguments:
   -s SCM, --scm SCM     Select SCM (git, svn, fossil)
   -d DISPLAY, --display DISPLAY
                         Set DISPLAY value, default :1.0
-  -p PORT, --port PORT  Set webserver port
+  -p PORT, --port PORT  Set webserver port (default: 9092)
   -w, --webserver-disable
                         Does not execute webserver (just generate images)
   -v, --verbose         Increase verbosity (-vvv)
@@ -75,32 +172,94 @@ optional arguments:
                         Set output directory. Default is '.kidiff'.
   -l, --list-commits    List commits and exit
   -f, --frame           Plot whole page frame
-
+  -n, --numbers         Show reference designators
+  -r, --remove          Remove output directory before generating
 ```
 
-### Usage examples
+## Configuration
 
+### Environment Variables
+
+- **KICAD_CUSTOM_PATH**: Custom KiCad installation path (macOS)
+  - Example: `/Applications/KiCad/KiCad.app`
+- **KICAD_CUSTOM_VERSION**: KiCad version (5, 6, or 7)
+  - Used with KICAD_CUSTOM_PATH on macOS
+
+## Troubleshooting
+
+### "KiCad installation not found"
+
+Ensure KiCad is installed in a standard location, or set the `KICAD_CUSTOM_PATH` environment variable.
+
+**Standard paths checked:**
+- macOS: `/Applications/KiCad/KiCad.app`, `/Applications/Kicad/kicad.app`
+- Linux: `/usr/lib/kicad/`
+
+### "pcbnew module not found"
+
+This means KiCad's Python libraries aren't being found. Check:
+- KiCad is properly installed
+- You're using Python 3.8 or later
+- On macOS, you may need to use KiCad's bundled Python
+
+### wxPython Installation Fails
+
+**On macOS with Apple Silicon:**
 ```bash
-# With a Git repo
-kidiff led_test.kicad_pcb
+export CFLAGS=-I/$(brew --prefix)/include
+export CXXFLAGS=-I/$(brew --prefix)/include
+pip install wxPython
+```
 
-# Forcing an specific SCM when more than one is available (Precedence: Git > Fossil > SVN)
-kidiff led_test.kicad_pcb --scm fossil
+**On Linux:**
+Use the system package instead:
+```bash
+sudo apt install python3-wxgtk4.0  # Ubuntu/Debian
+```
 
-# With a SVN repo, passing commit 1 and 2 on the command line
-kidiff led_test.kicad_pcb -a r1 -b r3
+### Port Already in Use
+
+If port 9092 is already in use, specify a different port:
+```bash
+kidiff board.kicad_pcb -p 8080
 ```
 
 ## Debugging
 
-There should be some output in the launch terminal. Please copy this and include it in any issues posted. If the program is not working, please check that you can run the `plot_kicad_pcb` routine directly by invoking it from the command line and passing the name of the `*.kicad_pcb` file.
+The program outputs diagnostic information to the terminal. If you encounter issues:
+
+1. Run with increased verbosity: `kidiff board.kicad_pcb -vvv`
+2. Test the plotting functionality directly: `plot_kicad_pcb board.kicad_pcb`
+3. Check that your version control system is available: `git --version` (or `svn --version`, `fossil version`)
+
+Please include terminal output when reporting issues.
+
+## Development
+
+### Setting Up Development Environment
 
 ```bash
-plot_kicad_pcb board.kicad_pcb
+git clone https://github.com/Gasman2014/KiCad-Diff.git
+cd KiCad-Diff
+pip install -e ".[dev]"
 ```
 
+### Running Tests
 
-# Screenshots
+```bash
+pytest
+```
+
+### Code Formatting
+
+```bash
+black kidiff/
+ruff check kidiff/
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for more details.
+
+## Screenshots
 
 <p align="center">
   <img src="https://github.com/Gasman2014/KiCad-Diff/raw/master/docs/gui.png" width="600" alt="Commits Selection GUI">
@@ -123,10 +282,21 @@ plot_kicad_pcb board.kicad_pcb
   <br>
 </p>
 
-
 <p align="center">
   <img src="https://github.com/Gasman2014/KiCad-Diff/raw/master/docs/text.png" width="850" alt="Attributes Diff">
   <br>
   Attributes Diff
   <br>
 </p>
+
+## License
+
+MIT License - See LICENSE file for details
+
+## Contributing
+
+Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+## Credits
+
+Original author: John Pateman (@Gasman2014)
