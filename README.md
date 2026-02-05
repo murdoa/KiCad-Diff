@@ -95,11 +95,11 @@ nix run github:Gasman2014/KiCad-Diff -- board.kicad_pcb -a HEAD -b HEAD~1
 # Install to profile
 nix profile install github:Gasman2014/KiCad-Diff
 
-# Development shell (includes wxPython for GUI testing)
-nix develop github:Gasman2014/KiCad-Diff
-
-# Local development
+# Development shell (fast, no GUI)
 nix develop
+
+# Development shell with GUI/wxPython (slow first build)
+nix develop .#gui
 ```
 
 **Traditional Nix:**

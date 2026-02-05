@@ -41,6 +41,8 @@
           black
           ruff
           mypy
+        ] ++ [
+          pkgs.uv
         ];
 
         kicad-diff = python.pkgs.buildPythonApplication {
@@ -82,13 +84,10 @@
         };
 
         devShells.default = pkgs.mkShell {
-          buildInputs = [ python ] ++ runtimeDeps ++ pythonRuntimeDeps ++ pythonBuildDeps ++ pythonDevDeps ++ [
-            # Include wxpython in dev shell for GUI testing
-            python.pkgs.wxpython
-          ];
+          buildInputs = [ python ] ++ runtimeDeps ++ pythonRuntimeDeps ++ pythonBuildDeps ++ pythonDevDeps;
 
           shellHook = ''
-            echo "KiCad-Diff development environment"
+            echo "KiCad-Diff development environment (no GUI)"
             echo "Python: $(python --version)"
             echo "KiCad: $(kicad-cli version 2>/dev/null || echo 'kicad-cli not available')"
             echo ""
@@ -97,6 +96,32 @@
             echo "  pytest                    - Run tests"
             echo "  black kidiff/             - Format code"
             echo "  ruff check kidiff/        - Lint code"
+            echo ""
+            echo "Note: This shell does NOT include wxPython."
+            echo "For GUI development, use: nix develop .#gui"
+            echo ""
+
+            export PYTHONPATH="${kicad}/lib/python${python.pythonVersion}/site-packages:$PYTHONPATH"
+          '';
+        };
+
+        devShells.gui = pkgs.mkShell {
+          buildInputs = [ python ] ++ runtimeDeps ++ pythonRuntimeDeps ++ pythonBuildDeps ++ pythonDevDeps ++ [
+            python.pkgs.wxpython
+          ];
+
+          shellHook = ''
+            echo "KiCad-Diff development environment (with GUI/wxPython)"
+            echo "Python: $(python --version)"
+            echo "KiCad: $(kicad-cli version 2>/dev/null || echo 'kicad-cli not available')"
+            echo ""
+            echo "Available commands:"
+            echo "  pip install -e '.[gui]'   - Install with GUI support"
+            echo "  pytest                    - Run tests"
+            echo "  black kidiff/             - Format code"
+            echo "  ruff check kidiff/        - Lint code"
+            echo ""
+            echo "wxPython is available for GUI testing."
             echo ""
 
             export PYTHONPATH="${kicad}/lib/python${python.pythonVersion}/site-packages:$PYTHONPATH"
