@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kicad-diff"
+version = "2.0.0"
+description = "Visual diff tool for KiCad PCB files"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [{name = "John Pateman"}]
+keywords = ["kicad", "pcb", "diff", "version-control"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Version Control",
+]
+
+dependencies = [
+    "wxPython>=4.0.7,<5.0.0",
+]
+
+[project.optional-dependencies]
+macos = ["pexpect>=4.8.0,<5.0.0"]
+dev = [
+    "pytest>=7.0",
+    "black",
+    "ruff",
+]
+
+[project.scripts]
+kidiff = "kidiff.cli:main_kidiff"
+plot_kicad_pcb = "kidiff.cli:main_plot_pcb"
+
+[project.urls]
+Homepage = "https://github.com/Gasman2014/KiCad-Diff"
+Repository = "https://github.com/Gasman2014/KiCad-Diff"
+Issues = "https://github.com/Gasman2014/KiCad-Diff/issues"
+
+[tool.setuptools.packages.find]
+include = ["kidiff*"]
+exclude = ["kicad*", "tests*"]
+
+[tool.setuptools.package-data]
+kidiff = [
+    "assets/*.html",
+    "assets/*.css",
+    "assets/*.js",
+    "assets/*.ico",
+    "assets/*.svg",
+]
+
+[tool.black]
+line-length = 100
+target-version = ['py38']
+
+[tool.ruff]
+line-length = 100
+target-version = "py38"
+select = ["E", "F", "I", "N", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --cov=kidiff --cov-report=term-missing"
