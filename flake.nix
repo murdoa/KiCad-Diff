@@ -22,12 +22,13 @@
           kicad
         ];
 
-        pythonRuntimeDeps = with python.pkgs; [
+        pythonRuntimeDeps = [
           # wxpython is optional - only needed for GUI features
           # (file picker and commit selection dialog)
           # If you provide PCB path and commit hashes via CLI, it's not needed
+          python.pkgs.kicad
         ] ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
-          pexpect
+          python.pkgs.pexpect
         ];
 
         pythonBuildDeps = with python.pkgs; [

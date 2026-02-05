@@ -187,7 +187,7 @@ def pcb_to_svg(kicad_pcb_path, repo_path, kicad_project_dir, board_filename, com
         print(plot2_stderr)
 
     if not plot1_stdout or not plot2_stdout:
-        print("ERROR: Something happened with {}".format(settings.plot_prog))
+        print("ERROR: Something happened with {}".format(settings.pcb_plot_prog))
         exit(1)
 
     return commit1_hash, commit2_hash
@@ -211,10 +211,10 @@ def sch_to_svg(kicad_sch_path, repo_path, kicad_project_dir, page_filename, comm
     commit1_hash = "local"
     commit2_hash = "local"
 
-    if not commit1 == board_filename:
+    if not commit1 == page_filename:
         commit1_hash = commit1.split(" ")[0]
 
-    if not commit2 == board_filename:
+    if not commit2 == page_filename:
         commit2_hash = commit2.split(" ")[0]
 
     # Output folder
@@ -252,8 +252,18 @@ def sch_to_svg(kicad_sch_path, repo_path, kicad_project_dir, page_filename, comm
         print(plot2_stderr)
 
     if not plot1_stdout or not plot2_stdout:
-        print("ERROR: Something happened with {}".format(settings.sch_plot_prog))
-        exit(1)
+        print("\nWARNING: Schematic export failed with {}".format(settings.sch_plot_prog))
+        print("Command attempted: {}".format(' '.join(map(str, plot1_cmd))))
+        if not plot1_stdout:
+            print("  Commit 1 output: (empty)")
+            if plot1_stderr:
+                print("  Commit 1 error: {}".format(plot1_stderr))
+        if not plot2_stdout:
+            print("  Commit 2 output: (empty)")
+            if plot2_stderr:
+                print("  Commit 2 error: {}".format(plot2_stderr))
+        print("Skipping schematic diff and continuing with PCB diff...\n")
+        return None, None
 
     return commit1_hash, commit2_hash
 

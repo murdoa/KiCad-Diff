@@ -144,7 +144,7 @@ class scm(generic_scm):
 
             if not changed:
                 print("\nThere is no difference in .kicad_sch file in selected commits")
-                return
+                # Continue anyway to check out the files for plotting
 
         outputDir1 = os.path.join(
             settings.output_dir, artifact1

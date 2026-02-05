@@ -91,13 +91,22 @@ def processBoard(board_path, plot_dir, quiet=1, verbose=0, plot_frame=0, id_only
     popt.SetSubtractMaskFromSilk(False)
     popt.SetPlotReference(True)
     popt.SetPlotValue(True)
-    popt.SetPlotInvisibleText(False)
+    # SetPlotInvisibleText was removed in KiCad 8+
+    if hasattr(popt, 'SetPlotInvisibleText'):
+        popt.SetPlotInvisibleText(False)
     popt.SetPlotFrameRef(plot_frame)
     # popt.SetDrillMarksType(pn.PCB_PLOT_PARAMS.NO_DRILL_SHAPE)
 
     # Kicad >= 6.0.3
     if ((version_major >= 6) and (version_minor >= 0) and (version_patch >= 3)):
-        popt.SetSvgPrecision(aPrecision=5, aUseInch=False)
+        # Try newer API first (KiCad 8+), fall back to older API
+        try:
+            popt.SetSvgPrecision(5, False)  # KiCad 8+ uses positional args
+        except TypeError:
+            try:
+                popt.SetSvgPrecision(aPrecision=5, aUseInch=False)  # KiCad 6-7
+            except TypeError:
+                popt.SetSvgPrecision(5)  # Fallback to single arg
 
     # Kicad >= 5.99
     if (version_major >= 6) or ((version_major == 5) and (version_minor == 99)):
