@@ -3,7 +3,7 @@
 { pkgs ? import <nixpkgs> {} }:
 
 let
-  python = pkgs.python311;
+  python = pkgs.python3;
 in
 python.pkgs.buildPythonApplication {
   pname = "kicad-diff";
